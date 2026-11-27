@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART Perpustakaan - BRIDA Papua Barat</title>
+    <meta name="description" content="Perpustakaan digital Badan Riset dan Inovasi Daerah Provinsi Papua Barat: jurnal, buku, hasil kajian, produk hukum, dan majalah yang dapat diunduh gratis.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+
+    <!-- Catatan produksi: untuk situs resmi, sebaiknya build Tailwind sendiri (npx tailwindcss) agar lebih cepat & stabil -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .animate-fade-in { animation: fadeIn .2s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .animate-fade-in { animation: none; } }
+        :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#top" data-cat="all" class="nav-link flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <i class="fas fa-book-reader text-xl" aria-hidden="true"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">SMART<span class="text-blue-500">Perpustakaan</span></span>
+            </a>
+
+            <nav id="desktopNav" class="hidden md:flex space-x-6 text-sm font-medium" aria-label="Navigasi utama"></nav>
+
+            <button id="menuBtn" type="button" class="md:hidden p-2 rounded-lg hover:bg-slate-800" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileNav">
+                <i class="fas fa-bars text-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+        <nav id="mobileNav" class="hidden md:hidden border-t border-slate-800 px-4 py-2 text-sm font-medium flex-col" aria-label="Navigasi utama (ponsel)"></nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="bg-slate-800 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-700">
+        <div class="max-w-4xl mx-auto text-center space-y-4">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Perpustakaan Digital BRIDA Papua Barat</h1>
+            <p class="text-gray-300 text-sm sm:text-base max-w-2xl mx-auto">
+                Akses dan unduh koleksi jurnal ilmiah, buku referensi, laporan hasil kajian, produk hukum, dan majalah secara gratis untuk mendukung riset dan pendidikan Anda.
+            </p>
+
+            <!-- Filter & Search Bar -->
+            <div class="mt-6 flex flex-col sm:flex-row gap-2 justify-center max-w-2xl mx-auto">
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3 top-3.5 text-gray-400" aria-hidden="true"></i>
+                    <label for="searchInput" class="sr-only">Cari dokumen</label>
+                    <input type="search" id="searchInput" placeholder="Cari judul dokumen, penulis, atau kata kunci..." class="w-full pl-10 pr-4 py-3 rounded-lg text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <label for="categoryFilter" class="sr-only">Kategori</label>
+                <select id="categoryFilter" class="py-3 px-4 rounded-lg text-gray-900 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="all">Semua Kategori</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Katalog Section -->
+    <main id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full scroll-mt-16">
+        <div class="flex justify-between items-center mb-6">
+            <h2 id="catalogTitle" class="text-xl font-bold text-gray-900">Koleksi Terpopuler</h2>
+            <span id="resultCount" class="text-xs text-gray-600" aria-live="polite"></span>
+        </div>
+
+        <div id="docGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="emptyState" class="hidden text-center py-16 text-gray-600">
+            <i class="fas fa-folder-open text-4xl text-gray-300 mb-3" aria-hidden="true"></i>
+            <p class="font-semibold text-gray-800">Dokumen tidak ditemukan</p>
+            <p class="text-sm mt-1">Coba kata kunci lain atau pilih "Semua Kategori".</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-gray-400 text-xs py-6 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p>&copy; <span id="year">2026</span> SMART Perpustakaan - Badan Riset dan Inovasi Daerah Provinsi Papua Barat. All rights reserved.</p>
+            <p class="text-gray-400">Data pengunduh dikumpulkan secara transparan hanya untuk keperluan statistik dan evaluasi akses riset dan inovasi.</p>
+            <p><a href="admin/login.php" class="text-gray-400 hover:text-white underline">Login admin</a></p>
+        </div>
+    </footer>
+
+    <!-- Notifikasi (toast) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-lg shadow-lg max-w-[90vw]"></div>
+
+    <!-- MODAL FORM DOWNLOAD -->
+    <div id="downloadModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div role="dialog" aria-modal="true" aria-labelledby="modalHeading" class="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[95vh] overflow-y-auto p-6 relative animate-fade-in">
+            <button type="button" id="modalClose" aria-label="Tutup formulir" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-lg" aria-hidden="true"></i>
+            </button>
+
+            <div class="mb-4">
+                <span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded uppercase">Formulir Unduh</span>
+                <h3 id="modalHeading" class="text-lg font-bold text-gray-900 mt-1">Lengkapi Data Diri</h3>
+                <p class="text-xs text-gray-600 mt-1">
+                    Isi formulir singkat berikut sebelum mengunduh berkas: <br>
+                    <strong id="modalDocTitle" class="text-blue-700"></strong>
+                </p>
+            </div>
+
+            <form id="downloadForm" class="space-y-4">
+                <div>
+                    <label for="visitorName" class="block text-xs font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="visitorName" required autocomplete="name" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="visitorJob" class="block text-xs font-medium text-gray-700 mb-1">Pekerjaan / Instansi <span class="text-red-500">*</span></label>
+                    <input type="text" id="visitorJob" required placeholder="Contoh: Dosen / Mahasiswa Univ. X / PNS / Umum" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="visitorPurpose" class="block text-xs font-medium text-gray-700 mb-1">Tujuan Mengunduh <span class="text-red-500">*</span></label>
+                    <textarea id="visitorPurpose" rows="3" required placeholder="Contoh: Untuk referensi penyusunan tugas akhir / riset kebijakan" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                </div>
+
+                <label class="flex items-start gap-2 text-xs text-gray-600">
+                    <input type="checkbox" id="visitorConsent" required class="mt-0.5">
+                    <span>Saya setuju data di atas disimpan oleh BRIDA Papua Barat untuk keperluan statistik dan evaluasi akses riset, sesuai UU Pelindungan Data Pribadi.</span>
+                </label>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" id="modalCancel" class="px-4 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 hover:bg-gray-50 font-medium">
+                        Batal
+                    </button>
+                    <button type="submit" id="submitBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                        <i class="fas fa-download" aria-hidden="true"></i> <span>Simpan &amp; Unduh PDF</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ===== KONFIGURASI ===== */
+        // Endpoint server (PHP + MySQL)
+        const API_DOCS = 'api/documents.php';
+        const API_LOG  = 'api/log.php';
+
+        /* ===== DATA KATALOG ===== */
+        const CATEGORIES = {
+            jurnal:  { label: 'Jurnal',       badge: 'bg-blue-100 text-blue-800' },
+            buku:    { label: 'Buku',         badge: 'bg-purple-100 text-purple-800' },
+            kajian:  { label: 'Hasil Kajian', badge: 'bg-emerald-100 text-emerald-800' },
+            hukum:   { label: 'Produk Hukum', badge: 'bg-amber-100 text-amber-800' },
+            majalah: { label: 'Majalah',      badge: 'bg-rose-100 text-rose-800' }
+        };
+
+        let DOCS = [];  // dimuat dari api/documents.php
+
+        /* ===== ELEMEN ===== */
+        const $ = (id) => document.getElementById(id);
+        const grid = $('docGrid'), emptyState = $('emptyState'), resultCount = $('resultCount');
+        const searchInput = $('searchInput'), categoryFilter = $('categoryFilter');
+        const modal = $('downloadModal'), form = $('downloadForm'), submitBtn = $('submitBtn');
+        const NAV_ITEMS = [['all', 'Beranda'], ['all', 'Katalog Dokumen'], ['jurnal'], ['buku'], ['kajian'], ['hukum'], ['majalah']];
+
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = (n) => n.toLocaleString('id-ID');
+
+        /* ===== NAVIGASI & FILTER ===== */
+        Object.entries(CATEGORIES).forEach(([key, c]) => {
+            categoryFilter.insertAdjacentHTML('beforeend', `<option value="${key}">${esc(c.label)}</option>`);
+        });
+
+        function buildNav(container, mobile) {
+            container.innerHTML = NAV_ITEMS.map(([cat, label], i) => {
+                const text = label || CATEGORIES[cat].label;
+                const target = i === 0 ? '#top' : '#katalog';
+                const cls = mobile ? 'py-3 border-b border-slate-800 last:border-0' : '';
+                return `<a href="${target}" data-cat="${cat}" data-idx="${i}" class="nav-link ${cls} text-gray-300 hover:text-white transition">${esc(text)}</a>`;
+            }).join('');
+        }
+        buildNav($('desktopNav'), false);
+        buildNav($('mobileNav'), true);
+
+        function setMenu(open) {
+            $('mobileNav').classList.toggle('hidden', !open);
+            $('mobileNav').classList.toggle('flex', open);
+            $('menuBtn').setAttribute('aria-expanded', String(open));
+        }
+        $('menuBtn').addEventListener('click', () => setMenu($('menuBtn').getAttribute('aria-expanded') !== 'true'));
+
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('.nav-link');
+            if (!link) return;
+            e.preventDefault();
+            categoryFilter.value = link.dataset.cat;
+            searchInput.value = '';
+            render();
+            setMenu(false);
+            const idx = link.dataset.idx;
+            if (idx === '0' || link.getAttribute('href') === '#top') window.scrollTo({ top: 0, behavior: 'smooth' });
+            else $('katalog').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function updateActiveNav() {
+            const cat = categoryFilter.value;
+            document.querySelectorAll('.nav-link[data-idx]').forEach((a) => {
+                // "Beranda" (indeks 0) tidak diberi sorotan; "Katalog Dokumen" aktif untuk semua kategori
+                const active = a.dataset.idx !== '0' && a.dataset.cat === cat && (cat !== 'all' || a.dataset.idx === '1');
+                a.classList.toggle('text-blue-400', active);
+                a.classList.toggle('text-gray-300', !active);
+                if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+            });
+        }
+
+        /* ===== RENDER KATALOG ===== */
+        function cardHTML(d, index) {
+            const cat = CATEGORIES[d.category];
+            return `
+            <article class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="${cat.badge} text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">${esc(cat.label)}</span>
+                        <span class="text-xs text-gray-600"><i class="far fa-file-pdf text-red-500 mr-1" aria-hidden="true"></i> PDF (${esc(d.size)})</span>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 leading-snug mb-2">${esc(d.title)}</h3>
+                    <p class="text-gray-600 text-xs mb-4 line-clamp-3">${esc(d.desc)}</p>
+                    <div class="text-xs text-gray-600 space-y-1 border-t border-gray-100 pt-3">
+                        <p><i class="fas fa-user-edit mr-1 text-gray-400" aria-hidden="true"></i> <strong>${esc(d.authorLabel)}:</strong> ${esc(d.author)}</p>
+                        <p><i class="far fa-calendar-alt mr-1 text-gray-400" aria-hidden="true"></i> <strong>Tahun:</strong> ${esc(d.year)}</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-5 py-3 border-t border-gray-100 flex justify-between items-center">
+                    <span class="text-xs text-gray-600"><i class="fas fa-download mr-1" aria-hidden="true"></i> ${fmt(d.downloads)}x diunduh</span>
+                    <button type="button" data-doc="${index}" class="download-btn bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 transition">
+                        <i class="fas fa-file-download" aria-hidden="true"></i> Unduh
+                    </button>
+                </div>
+            </article>`;
+        }
+
+        function render() {
+            const q = searchInput.value.trim().toLowerCase();
+            const cat = categoryFilter.value;
+
+            const list = DOCS
+                .map((d, i) => ({ d, i }))
+                .filter(({ d }) => cat === 'all' || d.category === cat)
+                .filter(({ d }) => !q || [d.title, d.desc, d.author, d.year, CATEGORIES[d.category].label].join(' ').toLowerCase().includes(q))
+                .sort((a, b) => b.d.downloads - a.d.downloads);
+
+            grid.innerHTML = list.map(({ d, i }) => cardHTML(d, i)).join('');
+            emptyState.classList.toggle('hidden', list.length > 0);
+            resultCount.textContent = `Menampilkan ${list.length} dokumen`;
+            $('catalogTitle').textContent = (q || cat !== 'all') ? 'Hasil Penelusuran' : 'Koleksi Terpopuler';
+            updateActiveNav();
+        }
+
+        searchInput.addEventListener('input', render);
+        categoryFilter.addEventListener('change', render);
+        grid.addEventListener('click', (e) => {
+            const btn = e.target.closest('.download-btn');
+            if (btn) openDownloadModal(Number(btn.dataset.doc), btn);
+        });
+
+        /* ===== MODAL ===== */
+        let currentDoc = null, lastFocus = null;
+
+        function openDownloadModal(index, trigger) {
+            currentDoc = DOCS[index];
+            lastFocus = trigger || document.activeElement;
+            $('modalDocTitle').textContent = currentDoc.title;
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setTimeout(() => $('visitorName').focus(), 0);
+        }
+
+        function closeDownloadModal() {
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            form.reset();
+            submitBtn.disabled = false;
+            if (lastFocus) lastFocus.focus();
+        }
+
+        $('modalClose').addEventListener('click', closeDownloadModal);
+        $('modalCancel').addEventListener('click', closeDownloadModal);
+        modal.addEventListener('mousedown', (e) => { if (e.target === modal) closeDownloadModal(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') { closeDownloadModal(); return; }
+            if (e.key === 'Tab') { // jaga fokus tetap di dalam modal
+                const items = [...modal.querySelectorAll('button, input, textarea, select, a[href]')].filter((el) => !el.disabled);
+                const first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+
+        /* ===== TOAST ===== */
+        let toastTimer;
+        function showToast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), 4000);
+        }
+
+        /* ===== SUBMIT FORM & UNDUH ===== */
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentDoc || submitBtn.disabled) return;
+            submitBtn.disabled = true;
+
+            const doc = currentDoc;
+            const payload = {
+                doc_id: doc.id,
+                nama: $('visitorName').value.trim(),
+                pekerjaan: $('visitorJob').value.trim(),
+                tujuan: $('visitorPurpose').value.trim(),
+                setuju: $('visitorConsent').checked
+            };
+
+            try {
+                const res = await fetch(API_LOG, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.url) throw new Error(data.error || 'Unduhan gagal diproses. Coba lagi.');
+
+                // Picu unduhan berkas (token sekali pakai dari server)
+                const a = document.createElement('a');
+                a.href = data.url;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                closeDownloadModal();
+                doc.downloads += 1;
+                render();
+                showToast(`Terima kasih, ${payload.nama}. Unduhan dimulai.`);
+            } catch (err) {
+                submitBtn.disabled = false;
+                showToast(err.message || 'Unduhan gagal diproses. Coba lagi.');
+            }
+        });
+
+        /* ===== MUAT DOKUMEN & INISIALISASI ===== */
+        async function loadDocs() {
+            resultCount.textContent = 'Memuat dokumen...';
+            try {
+                const res = await fetch(API_DOCS, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                DOCS = await res.json();
+            } catch (err) {
+                console.error('Gagal memuat dokumen:', err);
+                DOCS = [];
+                showToast('Daftar dokumen gagal dimuat. Muat ulang halaman.');
+            }
+            render();
+        }
+
+        $('year').textContent = new Date().getFullYear();
+        loadDocs();
+    </script>
+</body>
+</html>
